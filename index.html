@@ -1,0 +1,3502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="V-Dex Pro - Virtual Demo Shopping Experience">
+    <title>V-Dex Pro | Virtual Demo Shopping</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GLTFLoader and OrbitControls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    
+    <style>
+        :root {
+            /* Dark Theme Variables */
+            --primary: #007AFF;
+            --primary-dark: #0056CC;
+            --primary-light: #66B3FF;
+            --secondary: #FF2D55;
+            --accent: #34C759;
+            --warning: #FF9500;
+            --success: #30D158;
+            --danger: #FF3B30;
+            
+            --dark-bg: #000000;
+            --darker-bg: #0A0A0A;
+            --card-bg: #1C1C1E;
+            --card-border: #2C2C2E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --text-tertiary: #636366;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            
+            /* Light Theme Variables */
+            --light-bg: #FFFFFF;
+            --light-card: #F2F2F7;
+            --light-border: #C7C7CC;
+            --light-text: #1D1D1F;
+            --light-text-secondary: #48484A;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.7);
+            
+            /* Spacing */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            
+            /* Animation */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-circle: 50%;
+            
+            /* Typography */
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-size-xs: 12px;
+            --font-size-sm: 14px;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 24px;
+            --font-size-2xl: 32px;
+            --font-size-3xl: 40px;
+            
+            /* Layout */
+            --header-height: 60px;
+            --sidebar-width: 280px;
+            --bottom-nav-height: 70px;
+            
+            /* Current Theme */
+            --bg-color: var(--dark-bg);
+            --card-color: var(--card-bg);
+            --border-color: var(--card-border);
+            --text-color: var(--text-primary);
+            --text-secondary-color: var(--text-secondary);
+        }
+        
+        /* Light Theme */
+        .light-theme {
+            --bg-color: var(--light-bg);
+            --card-color: var(--light-card);
+            --border-color: var(--light-border);
+            --text-color: var(--light-text);
+            --text-secondary-color: var(--light-text-secondary);
+            --glass: rgba(0, 0, 0, 0.05);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.25);
+        }
+        
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background-color var(--transition-base);
+        }
+        
+        /* App Container */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-md);
+        }
+        
+        /* Header */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: rgba(28, 28, 30, 0.95);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--space-md);
+            z-index: 1000;
+            transition: all var(--transition-base);
+        }
+        
+        .light-theme .app-header {
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid var(--light-border);
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: var(--space-md);
+        }
+        
+        .menu-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        
+        .menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            text-decoration: none;
+            margin-right: auto;
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo-icon i {
+            color: white;
+            font-size: 16px;
+        }
+        
+        .logo-text {
+            font-size: var(--font-size-lg);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+        
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            position: relative;
+        }
+        
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        .header-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--secondary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+            border: 2px solid var(--bg-color);
+        }
+        
+        /* Sidebar */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-base);
+            backdrop-filter: blur(8px);
+        }
+        
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: min(100%, 320px);
+            background: var(--card-color);
+            backdrop-filter: blur(60px);
+            -webkit-backdrop-filter: blur(60px);
+            transform: translateX(-100%);
+            transition: transform var(--transition-base);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .sidebar.active {
+            transform: translateX(0);
+        }
+        
+        .sidebar-header {
+            padding: var(--space-xl) var(--space-lg);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .user-avatar i {
+            font-size: 24px;
+            color: white;
+        }
+        
+        .user-info {
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .user-name {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .user-email {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary-color);
+        }
+        
+        .sidebar-menu {
+            flex: 1;
+            padding: var(--space-lg) 0;
+            overflow-y: auto;
+        }
+        
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md) var(--space-lg);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            border-left: 4px solid transparent;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+        
+        .sidebar-item:hover {
+            background: var(--glass);
+        }
+        
+        .sidebar-item.active {
+            background: rgba(0, 122, 255, 0.12);
+            border-left-color: var(--primary);
+        }
+        
+        .sidebar-item i {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+            color: var(--text-secondary-color);
+        }
+        
+        .sidebar-item.active i {
+            color: var(--primary);
+        }
+        
+        .sidebar-text {
+            flex: 1;
+            font-size: var(--font-size-base);
+            font-weight: 500;
+        }
+        
+        .sidebar-badge {
+            background: var(--secondary);
+            color: white;
+            font-size: var(--font-size-xs);
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-footer {
+            padding: var(--space-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .sidebar-btn {
+            width: 100%;
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-color);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+        
+        .sidebar-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding-top: calc(var(--header-height) + var(--space-lg));
+            padding-bottom: calc(var(--bottom-nav-height) + var(--space-lg));
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, 
+                rgba(0, 122, 255, 0.1) 0%, 
+                rgba(255, 45, 85, 0.1) 50%, 
+                rgba(52, 199, 89, 0.1) 100%);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            border: 1px solid var(--border-color);
+        }
+        
+        .hero-title {
+            font-size: var(--font-size-3xl);
+            margin-bottom: var(--space-md);
+            background: linear-gradient(135deg, var(--text-color), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-subtitle {
+            font-size: var(--font-size-lg);
+            color: var(--text-secondary-color);
+            margin-bottom: var(--space-xl);
+            max-width: 600px;
+        }
+        
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: var(--space-md);
+        }
+        
+        .stat-item {
+            background: var(--glass);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .stat-value {
+            font-size: var(--font-size-2xl);
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: var(--space-xs);
+        }
+        
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        /* Demo Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+            gap: var(--space-md);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .section-title i {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+        }
+        
+        /* 3D Viewer */
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        
+        @media (min-width: 992px) {
+            .demo-container {
+                grid-template-columns: 1.5fr 1fr;
+            }
+        }
+        
+        .viewer-container {
+            background: var(--darker-bg);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            height: 400px;
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+        
+        @media (min-width: 768px) {
+            .viewer-container {
+                height: 500px;
+            }
+        }
+        
+        .viewer-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: var(--space-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+        }
+        
+        .viewer-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-circle);
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .viewer-controls {
+            position: absolute;
+            bottom: var(--space-lg);
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            color: var(--text-color);
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .viewer-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        /* 3D Viewer Background */
+        .viewer-background {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0c0c0c 100%);
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-color);
+            font-size: var(--font-size-sm);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-sm);
+            z-index: 5;
+        }
+        
+        .product-model-info {
+            position: absolute;
+            bottom: 80px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: var(--text-secondary-color);
+            font-size: var(--font-size-sm);
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateY(0); }
+            50% { transform: translateY(-10px) rotateY(5deg); }
+        }
+        
+        /* Product Panel */
+        .product-panel {
+            background: var(--card-color);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+            border: 1px solid var(--border-color);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-md);
+        }
+        
+        .product-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .product-category {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .product-badge {
+            background: var(--primary);
+            color: white;
+            font-size: var(--font-size-xs);
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            text-transform: uppercase;
+        }
+        
+        .product-price {
+            font-size: var(--font-size-2xl);
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .product-specs {
+            flex: 1;
+            margin-bottom: var(--space-lg);
+        }
+        
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .spec-item:last-child {
+            border-bottom: none;
+        }
+        
+        .spec-label {
+            color: var(--text-secondary-color);
+            font-size: var(--font-size-sm);
+        }
+        
+        .spec-value {
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+        }
+        
+        .product-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-md);
+        }
+        
+        @media (min-width: 480px) {
+            .product-actions {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .action-btn {
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            border: none;
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+        
+        .action-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .action-btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .action-btn-secondary {
+            background: var(--glass);
+            color: var(--text-color);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .action-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        /* Interactive Demo */
+        .interactive-demo {
+            background: var(--card-color);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--space-lg);
+            display: none;
+        }
+        
+        .interactive-demo.active {
+            display: block;
+        }
+        
+        .demo-tabs {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            overflow-x: auto;
+            padding-bottom: var(--space-sm);
+        }
+        
+        .demo-tab {
+            padding: var(--space-sm) var(--space-md);
+            border-radius: var(--radius-md);
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary-color);
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition-fast);
+        }
+        
+        .demo-tab:hover {
+            background: var(--glass);
+        }
+        
+        .demo-tab.active {
+            background: rgba(0, 122, 255, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .demo-screen {
+            background: var(--darker-bg);
+            border-radius: var(--radius-lg);
+            height: 320px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--space-md);
+        }
+        
+        @media (max-width: 768px) {
+            .demo-screen {
+                height: 280px;
+            }
+        }
+        
+        .screen-header {
+            height: 44px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-md);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .screen-time {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+        }
+        
+        .screen-content {
+            padding: var(--space-md);
+            height: calc(100% - 44px);
+            overflow-y: auto;
+        }
+        
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-md);
+        }
+        
+        .app-icon {
+            aspect-ratio: 1;
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            position: relative;
+            color: white;
+        }
+        
+        .app-icon:hover {
+            transform: scale(1.05);
+        }
+        
+        .app-icon i {
+            font-size: 24px;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .app-label {
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+        }
+        
+        /* App Colors */
+        .app-phone { background: linear-gradient(135deg, #32D74B, #30D158); }
+        .app-messages { background: linear-gradient(135deg, #32D74B, #34C759); }
+        .app-camera { background: linear-gradient(135deg, #FFD60A, #FF9F0A); }
+        .app-photos { background: linear-gradient(135deg, #FF375F, #FF2D55); }
+        .app-maps { background: linear-gradient(135deg, #0A84FF, #007AFF); }
+        .app-music { background: linear-gradient(135deg, #BF5AF2, #AF52DE); }
+        .app-settings { background: linear-gradient(135deg, #8E8E93, #7D7D82); }
+        .app-safari { background: linear-gradient(135deg, #007AFF, #0056CC); }
+        
+        /* Customization */
+        .customization-section {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .customization-panel {
+            background: var(--card-color);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+            border: 1px solid var(--border-color);
+        }
+        
+        .customization-option {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .option-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-md);
+        }
+        
+        .option-title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+        }
+        
+        .option-subtitle {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary-color);
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: var(--space-md);
+        }
+        
+        .option-item {
+            background: var(--glass);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-align: center;
+        }
+        
+        .option-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .option-item.selected {
+            background: rgba(0, 122, 255, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .option-name {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .option-price {
+            font-size: var(--font-size-sm);
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .color-options {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-circle);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition-fast);
+            border: 3px solid transparent;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: var(--text-color);
+            transform: scale(1.1);
+        }
+        
+        .checkbox-options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md);
+            background: var(--glass);
+            border-radius: var(--radius-md);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        
+        .checkbox-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .checkbox-item.selected {
+            background: rgba(0, 122, 255, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .checkbox-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .checkbox-label {
+            font-size: var(--font-size-base);
+            font-weight: 500;
+        }
+        
+        .checkbox-description {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary-color);
+        }
+        
+        /* Price Summary */
+        .price-summary {
+            background: var(--glass);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-top: var(--space-lg);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .price-row:last-child {
+            border-bottom: none;
+            padding-top: var(--space-md);
+        }
+        
+        .price-total {
+            font-size: var(--font-size-xl);
+            font-weight: 800;
+            color: var(--primary);
+        }
+        
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        
+        @media (max-width: 640px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .product-card {
+            background: var(--card-color);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: var(--transition-base);
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+        
+        .product-image {
+            height: 200px;
+            background: linear-gradient(135deg, #1C1C1E, #2C2C2E);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .product-card .product-badge {
+            position: absolute;
+            top: var(--space-md);
+            right: var(--space-md);
+        }
+        
+        .product-content {
+            padding: var(--space-lg);
+        }
+        
+        .product-name {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .product-description {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary-color);
+            margin-bottom: var(--space-md);
+            line-height: 1.5;
+        }
+        
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .product-footer .product-price {
+            font-size: var(--font-size-lg);
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+        }
+        
+        /* AR Viewer */
+        .ar-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--darker-bg);
+            z-index: 3000;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .ar-viewer.active {
+            display: flex;
+        }
+        
+        .ar-header {
+            padding: var(--space-md);
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+            background: rgba(0,0,0,0.8);
+        }
+        
+        .ar-close {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            color: var(--text-color);
+        }
+        
+        .ar-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--bottom-nav-height);
+            background: rgba(28, 28, 30, 0.95);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: env(safe-area-inset-bottom);
+            z-index: 1000;
+        }
+        
+        .light-theme .bottom-nav {
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-decoration: none;
+            color: var(--text-secondary-color);
+        }
+        
+        .nav-item:hover {
+            background: var(--glass);
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + 20px);
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card-color);
+            backdrop-filter: blur(40px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-base);
+            z-index: 4000;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .toast.active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .toast-icon {
+            font-size: 20px;
+            color: var(--success);
+        }
+        
+        .toast-message {
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            flex: 1;
+        }
+        
+        /* Loading */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            transition: opacity var(--transition-base);
+        }
+        
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid transparent;
+            border-top-color: var(--primary);
+            border-radius: var(--radius-circle);
+            animation: spin 1s linear infinite;
+            margin-bottom: var(--space-md);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            color: var(--text-secondary-color);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            border: none;
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text-color);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+        
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
+        
+        /* Selection */
+        ::selection {
+            background: rgba(0, 122, 255, 0.3);
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            :root {
+                --header-height: 56px;
+                --bottom-nav-height: 64px;
+                --font-size-3xl: 32px;
+                --font-size-2xl: 24px;
+                --font-size-xl: 20px;
+            }
+            
+            .hero-title {
+                font-size: var(--font-size-2xl);
+            }
+            
+            .hero-subtitle {
+                font-size: var(--font-size-base);
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .section-actions {
+                width: 100%;
+            }
+            
+            .section-actions .btn {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 0 var(--space-sm);
+            }
+            
+            .hero-section {
+                padding: var(--space-lg);
+            }
+            
+            .hero-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .viewer-controls {
+                gap: var(--space-sm);
+            }
+            
+            .control-btn {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading Virtual Experience...</div>
+    </div>
+    
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <a href="#home" class="app-logo" onclick="navigate('home', event)">
+                    <div class="logo-icon">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <div class="logo-text">V-Dex Pro</div>
+                </a>
+                
+                <div class="header-actions">
+                    <button class="header-btn" onclick="toggleSearch()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="header-btn" onclick="toggleAR()">
+                        <i class="fas fa-vr-cardboard"></i>
+                    </button>
+                    <button class="header-btn" onclick="navigate('cart', event)">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="header-btn" onclick="toggleTheme()" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="user-email">Premium Member</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="#home" class="sidebar-item active" onclick="navigate('home', event)">
+                    <i class="fas fa-home"></i>
+                    <span class="sidebar-text">Home</span>
+                </a>
+                <a href="#virtual-demo" class="sidebar-item" onclick="navigate('virtual-demo', event)">
+                    <i class="fas fa-vr-cardboard"></i>
+                    <span class="sidebar-text">Virtual Demo</span>
+                </a>
+                <a href="#products" class="sidebar-item" onclick="navigate('products', event)">
+                    <i class="fas fa-th-large"></i>
+                    <span class="sidebar-text">All Products</span>
+                </a>
+                <a href="#customize" class="sidebar-item" onclick="navigate('customize', event)">
+                    <i class="fas fa-sliders-h"></i>
+                    <span class="sidebar-text">Customize</span>
+                </a>
+                <a href="#wishlist" class="sidebar-item" onclick="navigate('wishlist', event)">
+                    <i class="fas fa-heart"></i>
+                    <span class="sidebar-text">Wishlist</span>
+                    <span class="sidebar-badge">5</span>
+                </a>
+                <a href="#orders" class="sidebar-item" onclick="navigate('orders', event)">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="sidebar-text">My Orders</span>
+                </a>
+                <a href="#settings" class="sidebar-item" onclick="navigate('settings', event)">
+                    <i class="fas fa-cog"></i>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+                <a href="#help" class="sidebar-item" onclick="navigate('help', event)">
+                    <i class="fas fa-question-circle"></i>
+                    <span class="sidebar-text">Help & Support</span>
+                </a>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="sidebar-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Sign Out
+                </button>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Home Section -->
+            <section id="homeSection">
+                <!-- Hero -->
+                <div class="hero-section">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Virtual Demo Shopping Experience</h1>
+                        <p class="hero-subtitle">Experience products in 3D, customize every detail, and get them manufactured on-demand.</p>
+                        
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">500+</div>
+                                <div class="stat-label">Products</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">8</div>
+                                <div class="stat-label">Categories</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">24/7</div>
+                                <div class="stat-label">Support</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">Inventory</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Virtual Demo -->
+                <div class="demo-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-vr-cardboard"></i>
+                            Virtual Product Demo
+                        </h2>
+                        <div class="section-actions">
+                            <button class="btn btn-secondary" onclick="toggleFullscreen()">
+                                <i class="fas fa-expand"></i>
+                                Fullscreen
+                            </button>
+                            <button class="btn btn-primary" onclick="startInteractiveDemo()">
+                                <i class="fas fa-play"></i>
+                                Interactive Demo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="demo-container">
+                        <!-- 3D Viewer -->
+                        <div class="viewer-container">
+                            <div class="viewer-header">
+                                <div class="viewer-status">
+                                    <div class="status-dot"></div>
+                                    <span>Live 3D View</span>
+                                </div>
+                                <button class="control-btn" onclick="toggleAR()">
+                                    <i class="fas fa-cube"></i>
+                                </button>
+                            </div>
+                            
+                            <canvas class="viewer-canvas" id="viewerCanvas"></canvas>
+                            
+                            <div class="viewer-controls">
+                                <button class="control-btn" onclick="rotateLeft()">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button class="control-btn" onclick="resetView()">
+                                    <i class="fas fa-sync"></i>
+                                </button>
+                                <button class="control-btn" onclick="rotateRight()">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                                <button class="control-btn" onclick="zoomIn()">
+                                    <i class="fas fa-search-plus"></i>
+                                </button>
+                                <button class="control-btn" onclick="zoomOut()">
+                                    <i class="fas fa-search-minus"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="product-model-info" id="modelInfo">Viewing: V-Phone 15 Pro Max</div>
+                        </div>
+                        
+                        <!-- Product Info -->
+                        <div class="product-panel">
+                            <div class="product-header">
+                                <div>
+                                    <h3 class="product-title" id="productTitle">V-Phone 15 Pro Max</h3>
+                                    <div class="product-category" id="productCategory">Electronics</div>
+                                </div>
+                                <div class="product-badge" id="productBadge">Customizable</div>
+                            </div>
+                            
+                            <div class="product-price" id="productPrice">₹1,35,000</div>
+                            
+                            <div class="product-specs" id="productSpecs">
+                                <div class="spec-item">
+                                    <span class="spec-label">Processor</span>
+                                    <span class="spec-value">A17 Pro Chip</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Memory</span>
+                                    <span class="spec-value">8GB RAM</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Storage</span>
+                                    <span class="spec-value">256GB SSD</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Display</span>
+                                    <span class="spec-value">6.7" Super Retina</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Camera</span>
+                                    <span class="spec-value">48MP Triple</span>
+                                </div>
+                                <div class="spec-item">
+                                    <span class="spec-label">Battery</span>
+                                    <span class="spec-value">29 Hours</span>
+                                </div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="action-btn action-btn-primary" onclick="addToCart()">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    Add to Cart
+                                </button>
+                                <button class="action-btn action-btn-secondary" onclick="startCustomization()">
+                                    <i class="fas fa-sliders-h"></i>
+                                    Customize
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Interactive Demo -->
+                <div class="interactive-demo" id="interactiveDemo">
+                    <div class="demo-tabs">
+                        <button class="demo-tab active" onclick="switchDemoTab('home')">
+                            <i class="fas fa-home"></i>
+                            Home Screen
+                        </button>
+                        <button class="demo-tab" onclick="switchDemoTab('camera')">
+                            <i class="fas fa-camera"></i>
+                            Camera
+                        </button>
+                        <button class="demo-tab" onclick="switchDemoTab('performance')">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Performance
+                        </button>
+                        <button class="demo-tab" onclick="switchDemoTab('apps')">
+                            <i class="fas fa-th-large"></i>
+                            Apps
+                        </button>
+                    </div>
+                    
+                    <div class="demo-screen">
+                        <div class="screen-header">
+                            <div class="screen-time" id="screenTime">9:41</div>
+                            <div class="screen-status">
+                                <i class="fas fa-signal"></i>
+                                <i class="fas fa-wifi"></i>
+                                <i class="fas fa-battery-full"></i>
+                            </div>
+                        </div>
+                        <div class="screen-content" id="screenContent">
+                            <!-- Content will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: var(--space-md);">
+                        <p style="font-size: var(--font-size-sm); color: var(--text-secondary-color);">
+                            Tap on apps to test functionality.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Customization -->
+                <div class="customization-section" id="customizationSection">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-sliders-h"></i>
+                            Customize Your Product
+                        </h2>
+                    </div>
+                    
+                    <div class="customization-panel">
+                        <div class="customization-option">
+                            <div class="option-header">
+                                <div>
+                                    <div class="option-title" id="storageTitle">Storage Capacity</div>
+                                    <div class="option-subtitle">Choose your storage option</div>
+                                </div>
+                            </div>
+                            <div class="options-grid" id="storageOptions">
+                                <!-- Dynamic content will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div class="customization-option">
+                            <div class="option-header">
+                                <div>
+                                    <div class="option-title" id="colorTitle">Color</div>
+                                    <div class="option-subtitle">Select your preferred color</div>
+                                </div>
+                            </div>
+                            <div class="color-options" id="colorOptions">
+                                <!-- Dynamic content will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div class="customization-option">
+                            <div class="option-header">
+                                <div>
+                                    <div class="option-title" id="accessoriesTitle">Accessories</div>
+                                    <div class="option-subtitle">Add accessories to your order</div>
+                                </div>
+                            </div>
+                            <div class="checkbox-options" id="accessoriesOptions">
+                                <!-- Dynamic content will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div class="price-summary">
+                            <div class="price-row">
+                                <span>Base Price</span>
+                                <span>₹1,35,000</span>
+                            </div>
+                            <div class="price-row">
+                                <span>Storage Upgrade</span>
+                                <span id="storagePrice">₹0</span>
+                            </div>
+                            <div class="price-row">
+                                <span>Color Upgrade</span>
+                                <span id="colorPrice">₹0</span>
+                            </div>
+                            <div class="price-row">
+                                <span>Accessories</span>
+                                <span id="accessoriesPrice">₹0</span>
+                            </div>
+                            <div class="price-row">
+                                <span>Total</span>
+                                <span class="price-total" id="totalPrice">₹1,35,000</span>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: var(--space-md); margin-top: var(--space-lg); flex-wrap: wrap;">
+                            <button class="btn btn-primary" style="flex: 1; min-width: 150px;" onclick="addToCart()">
+                                <i class="fas fa-shopping-cart"></i>
+                                Add to Cart
+                            </button>
+                            <button class="btn btn-secondary" style="flex: 1; min-width: 150px;" onclick="saveConfiguration()">
+                                <i class="fas fa-save"></i>
+                                Save Configuration
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Products -->
+                <div class="products-section">
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-th-large"></i>
+                            Featured Products
+                        </h2>
+                        <button class="btn btn-secondary" onclick="viewAllProducts()">
+                            View All
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="products-grid" id="productsGrid">
+                        <!-- Products will be loaded here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- AR Viewer -->
+        <div class="ar-viewer" id="arViewer">
+            <div class="ar-header">
+                <div></div>
+                <button class="ar-close" onclick="toggleAR()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text-color);">
+                <div style="text-align: center; padding: var(--space-xl);">
+                    <i class="fas fa-vr-cardboard" style="font-size: 64px; margin-bottom: var(--space-lg);"></i>
+                    <h2 style="margin-bottom: var(--space-md);">AR View Mode</h2>
+                    <p style="margin-bottom: var(--space-lg); max-width: 400px;">Point your camera at a flat surface to place the product in AR.</p>
+                    <button class="btn btn-primary" onclick="toggleAR()">
+                        <i class="fas fa-times"></i>
+                        Exit AR Mode
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#home" class="nav-item active" onclick="navigate('home', event)">
+                <i class="fas fa-home nav-icon"></i>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="#explore" class="nav-item" onclick="navigate('explore', event)">
+                <i class="fas fa-compass nav-icon"></i>
+                <span class="nav-label">Explore</span>
+            </a>
+            <a href="#virtual-demo" class="nav-item" onclick="navigate('virtual-demo', event)">
+                <i class="fas fa-vr-cardboard nav-icon"></i>
+                <span class="nav-label">Demo</span>
+            </a>
+            <a href="#cart" class="nav-item" onclick="navigate('cart', event)">
+                <i class="fas fa-shopping-cart nav-icon"></i>
+                <span class="nav-label">Cart</span>
+            </a>
+            <a href="#profile" class="nav-item" onclick="navigate('profile', event)">
+                <i class="fas fa-user nav-icon"></i>
+                <span class="nav-label">Profile</span>
+            </a>
+        </nav>
+        
+        <!-- Toast -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle toast-icon"></i>
+            <div class="toast-message" id="toastMessage">Action completed successfully</div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let appState = {
+            currentSection: 'home',
+            sidebarOpen: false,
+            arActive: false,
+            interactiveDemoActive: false,
+            currentDemoTab: 'home',
+            selectedOptions: {
+                storage: { value: '256gb', price: 0, displayName: '256GB' },
+                color: { value: 'black', price: 0, hex: 0x1d1d1f, displayName: 'Space Black' },
+                accessories: []
+            },
+            basePrice: 135000,
+            isDarkTheme: true,
+            cartItems: 3,
+            wishlistItems: 5,
+            currentProductId: 1,
+            isModelLoaded: false,
+            isRotating: true
+        };
+        
+        // Three.js Variables
+        let scene, camera, renderer, controls, currentModel, mixer, clock;
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        let animationId = null;
+        
+        // Updated productModels with customization data
+        const productModels = {
+            1: { 
+                name: 'V-Phone 15 Pro Max',
+                modelType: 'geometry',
+                scale: 1.5,
+                position: { x: 0, y: -0.2, z: 0 },
+                rotation: { x: 0, y: 0, z: 0 },
+                category: 'Electronics',
+                price: '₹1,35,000',
+                badge: 'Customizable',
+                specs: [
+                    { label: 'Processor', value: 'A17 Pro Chip' },
+                    { label: 'Memory', value: '8GB RAM' },
+                    { label: 'Storage', value: '256GB SSD' },
+                    { label: 'Display', value: '6.7" Super Retina' },
+                    { label: 'Camera', value: '48MP Triple' },
+                    { label: 'Battery', value: '29 Hours' }
+                ],
+                customization: {
+                    colors: [
+                        { name: 'black', hex: 0x1d1d1f, price: 0, displayName: 'Space Black' },
+                        { name: 'white', hex: 0xF5F5F7, price: 0, displayName: 'White' },
+                        { name: 'blue', hex: 0x007AFF, price: 3000, displayName: 'Blue' },
+                        { name: 'purple', hex: 0x5856D6, price: 3000, displayName: 'Purple' },
+                        { name: 'green', hex: 0x34C759, price: 5000, displayName: 'Green' },
+                        { name: 'red', hex: 0xFF3B30, price: 5000, displayName: 'Red' }
+                    ],
+                    storage: [
+                        { name: '256gb', price: 0, displayName: '256GB' },
+                        { name: '512gb', price: 15000, displayName: '512GB' },
+                        { name: '1tb', price: 40000, displayName: '1TB' }
+                    ],
+                    accessories: [
+                        { name: 'case', price: 5000, displayName: 'Premium Case', description: 'Protective case with premium materials' },
+                        { name: 'charger', price: 3000, displayName: 'Wireless Charger', description: 'Fast wireless charging pad' },
+                        { name: 'airpods', price: 25000, displayName: 'AirPods Pro', description: 'Wireless earbuds with noise cancellation' }
+                    ]
+                }
+            },
+            2: { 
+                name: 'V-Watch Ultra',
+                modelType: 'geometry',
+                scale: 2.0,
+                position: { x: 0, y: -0.1, z: 0 },
+                rotation: { x: 0, y: 0, z: 0 },
+                category: 'Electronics',
+                price: '₹39,900',
+                badge: 'New',
+                specs: [
+                    { label: 'Display', value: '1.9" Always-On' },
+                    { label: 'Processor', value: 'S9 Chip' },
+                    { label: 'Battery', value: '36 Hours' },
+                    { label: 'Water Proof', value: '50m Depth' },
+                    { label: 'Sensors', value: 'ECG, SPO2' },
+                    { label: 'Connectivity', value: '5G, WiFi 6' }
+                ],
+                customization: {
+                    colors: [
+                        { name: 'black', hex: 0x333333, price: 0, displayName: 'Graphite Black' },
+                        { name: 'silver', hex: 0xE5E5EA, price: 2000, displayName: 'Silver' },
+                        { name: 'gold', hex: 0xFFD700, price: 5000, displayName: 'Gold' },
+                        { name: 'blue', hex: 0x0A84FF, price: 3000, displayName: 'Blue' },
+                        { name: 'green', hex: 0x30D158, price: 3000, displayName: 'Green' }
+                    ],
+                    storage: [
+                        { name: '32gb', price: 0, displayName: '32GB' },
+                        { name: '64gb', price: 8000, displayName: '64GB' },
+                        { name: '128gb', price: 15000, displayName: '128GB' }
+                    ],
+                    accessories: [
+                        { name: 'sport-band', price: 3000, displayName: 'Sport Band', description: 'Lightweight and breathable' },
+                        { name: 'leather-band', price: 8000, displayName: 'Leather Band', description: 'Premium leather strap' },
+                        { name: 'charging-dock', price: 5000, displayName: 'Charging Dock', description: 'Magnetic charging station' }
+                    ]
+                }
+            },
+            3: { 
+                name: 'V-Laptop Air',
+                modelType: 'geometry',
+                scale: 1.2,
+                position: { x: 0, y: -0.3, z: 0 },
+                rotation: { x: 0, y: Math.PI / 4, z: 0 },
+                category: 'Electronics',
+                price: '₹1,15,000',
+                badge: 'Premium',
+                specs: [
+                    { label: 'Processor', value: 'M3 Max Chip' },
+                    { label: 'Memory', value: '32GB RAM' },
+                    { label: 'Storage', value: '1TB SSD' },
+                    { label: 'Display', value: '14.2" Liquid Retina' },
+                    { label: 'Graphics', value: '40-Core GPU' },
+                    { label: 'Battery', value: '22 Hours' }
+                ],
+                customization: {
+                    colors: [
+                        { name: 'space-gray', hex: 0x2c2c2e, price: 0, displayName: 'Space Gray' },
+                        { name: 'silver', hex: 0xF2F2F7, price: 0, displayName: 'Silver' },
+                        { name: 'midnight', hex: 0x1C1C1E, price: 3000, displayName: 'Midnight' },
+                        { name: 'starlight', hex: 0xF5F5F7, price: 3000, displayName: 'Starlight' }
+                    ],
+                    storage: [
+                        { name: '512gb', price: 0, displayName: '512GB SSD' },
+                        { name: '1tb', price: 20000, displayName: '1TB SSD' },
+                        { name: '2tb', price: 45000, displayName: '2TB SSD' }
+                    ],
+                    accessories: [
+                        { name: 'sleeve', price: 4000, displayName: 'Premium Sleeve', description: 'Protective laptop sleeve' },
+                        { name: 'mouse', price: 6000, displayName: 'Wireless Mouse', description: 'Ergonomic wireless mouse' },
+                        { name: 'docking', price: 12000, displayName: 'Docking Station', description: 'Thunderbolt docking station' }
+                    ]
+                }
+            },
+            4: { 
+                name: 'Urban X7 SUV',
+                modelType: 'geometry',
+                scale: 0.8,
+                position: { x: 0, y: -0.4, z: 0 },
+                rotation: { x: 0, y: 0, z: 0 },
+                category: 'Automobiles',
+                price: '₹45,00,000',
+                badge: 'Limited',
+                specs: [
+                    { label: 'Engine', value: '4.0L V8 Twin-Turbo' },
+                    { label: 'Power', value: '650 HP' },
+                    { label: 'Transmission', value: '8-Speed Auto' },
+                    { label: '0-100 km/h', value: '3.8 Seconds' },
+                    { label: 'Fuel Economy', value: '12 km/l' },
+                    { label: 'Seating', value: '7 Seats' }
+                ],
+                customization: {
+                    colors: [
+                        { name: 'red', hex: 0xFF3B30, price: 0, displayName: 'Racing Red' },
+                        { name: 'blue', hex: 0x0A84FF, price: 50000, displayName: 'Ocean Blue' },
+                        { name: 'black', hex: 0x1C1C1E, price: 0, displayName: 'Midnight Black' },
+                        { name: 'white', hex: 0xFFFFFF, price: 30000, displayName: 'Pearl White' },
+                        { name: 'gray', hex: 0x8E8E93, price: 20000, displayName: 'Metallic Gray' },
+                        { name: 'green', hex: 0x32D74B, price: 60000, displayName: 'Forest Green' }
+                    ],
+                    storage: [
+                        { name: 'standard', price: 0, displayName: 'Standard Package' },
+                        { name: 'premium', price: 200000, displayName: 'Premium Package' },
+                        { name: 'luxury', price: 500000, displayName: 'Luxury Package' }
+                    ],
+                    accessories: [
+                        { name: 'roof-rack', price: 80000, displayName: 'Roof Rack System', description: 'Premium roof rack for extra storage' },
+                        { name: 'tires', price: 150000, displayName: 'Off-Road Tires', description: 'All-terrain off-road tires' },
+                        { name: 'entertainment', price: 250000, displayName: 'Entertainment System', description: 'Rear seat entertainment system' },
+                        { name: 'protection', price: 100000, displayName: 'Paint Protection', description: 'Ceramic paint protection film' }
+                    ]
+                }
+            }
+        };
+        
+        // DOM Elements
+        const loadingScreen = document.getElementById('loadingScreen');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const arViewer = document.getElementById('arViewer');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const productsGrid = document.getElementById('productsGrid');
+        const interactiveDemo = document.getElementById('interactiveDemo');
+        const screenContent = document.getElementById('screenContent');
+        const screenTime = document.getElementById('screenTime');
+        const storagePrice = document.getElementById('storagePrice');
+        const colorPrice = document.getElementById('colorPrice');
+        const accessoriesPrice = document.getElementById('accessoriesPrice');
+        const totalPrice = document.getElementById('totalPrice');
+        const themeToggle = document.getElementById('themeToggle');
+        const modelInfo = document.getElementById('modelInfo');
+        const productTitle = document.getElementById('productTitle');
+        const productCategory = document.getElementById('productCategory');
+        const productPrice = document.getElementById('productPrice');
+        const productBadge = document.getElementById('productBadge');
+        const productSpecs = document.getElementById('productSpecs');
+        const storageOptions = document.getElementById('storageOptions');
+        const colorOptions = document.getElementById('colorOptions');
+        const accessoriesOptions = document.getElementById('accessoriesOptions');
+        const storageTitle = document.getElementById('storageTitle');
+        const colorTitle = document.getElementById('colorTitle');
+        const accessoriesTitle = document.getElementById('accessoriesTitle');
+        
+        // Initialize App
+        async function initApp() {
+            console.log('Initializing V-Dex Pro App...');
+            
+            // Load saved theme
+            const savedTheme = localStorage.getItem('vdex-theme');
+            if (savedTheme === 'light') {
+                toggleTheme(false);
+            }
+            
+            // Initialize 3D viewer
+            init3DViewer();
+            
+            // Load products
+            loadProducts();
+            
+            // Update time
+            updateTime();
+            setInterval(updateTime, 60000);
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Initialize price display
+            updatePrice();
+            
+            // Render initial customization panel
+            renderCustomizationPanel(1);
+            
+            // Hide loading screen
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+                showToast('Welcome to V-Dex Pro! Tap products to see different 3D models');
+            }, 1500);
+        }
+        
+        // Initialize 3D Viewer
+        function init3DViewer() {
+            try {
+                const canvas = document.getElementById('viewerCanvas');
+                if (!canvas) {
+                    console.error('Canvas not found');
+                    return;
+                }
+                
+                // Add background gradient
+                const backgroundDiv = document.createElement('div');
+                backgroundDiv.className = 'viewer-background';
+                canvas.parentNode.insertBefore(backgroundDiv, canvas);
+                
+                // Set canvas size
+                canvas.width = canvas.clientWidth;
+                canvas.height = canvas.clientHeight;
+                
+                // Scene
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x0a0a0a);
+                
+                // Camera
+                camera = new THREE.PerspectiveCamera(
+                    45,
+                    canvas.clientWidth / canvas.clientHeight,
+                    0.1,
+                    1000
+                );
+                
+                // Camera position based on screen size
+                if (window.innerWidth < 768) {
+                    camera.position.set(0, 0.5, 5);
+                } else {
+                    camera.position.set(0, 1, 7);
+                }
+                
+                // Renderer
+                renderer = new THREE.WebGLRenderer({
+                    canvas,
+                    antialias: true,
+                    alpha: true,
+                    powerPreference: "high-performance"
+                });
+                renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.outputEncoding = THREE.sRGBEncoding;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1;
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(5, 10, 7);
+                directionalLight.castShadow = true;
+                scene.add(directionalLight);
+                
+                // Add rim light for better definition
+                const rimLight = new THREE.DirectionalLight(0xffffff, 0.3);
+                rimLight.position.set(-5, 5, -5);
+                scene.add(rimLight);
+                
+                // Initialize clock
+                clock = new THREE.Clock();
+                
+                // Load initial product model
+                createProductModel(1);
+                
+                // Add OrbitControls
+                controls = new THREE.OrbitControls(camera, canvas);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+                controls.rotateSpeed = 0.5;
+                controls.minDistance = 2;
+                controls.maxDistance = 15;
+                controls.enablePan = false;
+                controls.enableZoom = true;
+                controls.enabled = false;
+                
+                // Start animation
+                animate();
+                
+                // Handle window resize
+                window.addEventListener('resize', onWindowResize);
+                
+                // Setup custom controls
+                setupViewerControls(canvas);
+                
+                console.log('3D Viewer initialized successfully');
+                
+            } catch (error) {
+                console.error('Error initializing 3D viewer:', error);
+                showToast('3D viewer initialized with fallback');
+            }
+        }
+        
+        // Create Product 3D Model (using simple geometry)
+        function createProductModel(productId) {
+            try {
+                const product = productModels[productId];
+                if (!product) {
+                    console.error('Product not found:', productId);
+                    return;
+                }
+                
+                // Remove existing model with better cleanup
+                if (currentModel) {
+                    scene.remove(currentModel);
+                    
+                    // Dispose of geometries and materials to prevent memory leaks
+                    currentModel.traverse((object) => {
+                        if (object.geometry) object.geometry.dispose();
+                        if (object.material) {
+                            if (object.material.map) object.material.map.dispose();
+                            if (object.material.lightMap) object.material.lightMap.dispose();
+                            if (object.material.bumpMap) object.material.bumpMap.dispose();
+                            if (object.material.normalMap) object.material.normalMap.dispose();
+                            if (object.material.specularMap) object.material.specularMap.dispose();
+                            if (object.material.envMap) object.material.envMap.dispose();
+                            object.material.dispose();
+                        }
+                    });
+                }
+                
+                const modelGroup = new THREE.Group();
+                const currentColor = appState.selectedOptions.color?.hex || 0x1d1d1f;
+                
+                // Create different models based on product type
+                switch(productId) {
+                    case 1: // Phone
+                        // Phone body with dynamic color
+                        const phoneBody = new THREE.Mesh(
+                            new THREE.BoxGeometry(2, 4, 0.4),
+                            new THREE.MeshPhysicalMaterial({
+                                color: currentColor,
+                                metalness: 0.9,
+                                roughness: 0.1,
+                                clearcoat: 1.0,
+                                clearcoatRoughness: 0.1
+                            })
+                        );
+                        phoneBody.castShadow = true;
+                        modelGroup.add(phoneBody);
+                        
+                        // Screen
+                        const phoneScreen = new THREE.Mesh(
+                            new THREE.PlaneGeometry(1.8, 3.6),
+                            new THREE.MeshStandardMaterial({
+                                color: 0x000000,
+                                metalness: 0.8,
+                                roughness: 0.2,
+                                emissive: 0x111111,
+                                emissiveIntensity: 0.1
+                            })
+                        );
+                        phoneScreen.position.z = 0.21;
+                        modelGroup.add(phoneScreen);
+                        
+                        // Camera bump
+                        const cameraBump = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.5, 1, 0.2),
+                            new THREE.MeshPhysicalMaterial({
+                                color: currentColor,
+                                metalness: 0.8,
+                                roughness: 0.2
+                            })
+                        );
+                        cameraBump.position.set(0, 1.5, 0.21);
+                        modelGroup.add(cameraBump);
+                        break;
+                        
+                    case 2: // Watch
+                        // Watch body with dynamic color
+                        const watchBody = new THREE.Mesh(
+                            new THREE.TorusGeometry(1, 0.3, 16, 100),
+                            new THREE.MeshPhysicalMaterial({
+                                color: currentColor,
+                                metalness: 0.8,
+                                roughness: 0.2
+                            })
+                        );
+                        watchBody.castShadow = true;
+                        modelGroup.add(watchBody);
+                        
+                        // Watch face
+                        const watchFace = new THREE.Mesh(
+                            new THREE.CircleGeometry(0.7, 32),
+                            new THREE.MeshPhysicalMaterial({
+                                color: 0x000000,
+                                metalness: 0.5,
+                                roughness: 0.3,
+                                emissive: 0x222222,
+                                emissiveIntensity: 0.2
+                            })
+                        );
+                        watchFace.position.z = 0.31;
+                        modelGroup.add(watchFace);
+                        
+                        // Watch hands
+                        const hourHand = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.05, 0.4, 0.05),
+                            new THREE.MeshPhysicalMaterial({ color: 0xffffff })
+                        );
+                        hourHand.position.z = 0.32;
+                        modelGroup.add(hourHand);
+                        
+                        const minuteHand = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.03, 0.6, 0.05),
+                            new THREE.MeshPhysicalMaterial({ color: 0xffffff })
+                        );
+                        minuteHand.position.z = 0.33;
+                        modelGroup.add(minuteHand);
+                        break;
+                        
+                    case 3: // Laptop
+                        // Laptop base with dynamic color
+                        const laptopBase = new THREE.Mesh(
+                            new THREE.BoxGeometry(3, 0.3, 2),
+                            new THREE.MeshPhysicalMaterial({
+                                color: currentColor,
+                                metalness: 0.7,
+                                roughness: 0.2
+                            })
+                        );
+                        laptopBase.position.y = -0.4;
+                        laptopBase.castShadow = true;
+                        modelGroup.add(laptopBase);
+                        
+                        // Screen with dynamic color
+                        const laptopScreen = new THREE.Mesh(
+                            new THREE.BoxGeometry(2.8, 1.8, 0.1),
+                            new THREE.MeshPhysicalMaterial({
+                                color: currentColor,
+                                metalness: 0.7,
+                                roughness: 0.2
+                            })
+                        );
+                        laptopScreen.position.set(0, 0.9, 1);
+                        laptopScreen.rotation.x = -Math.PI / 6;
+                        laptopScreen.castShadow = true;
+                        modelGroup.add(laptopScreen);
+                        
+                        // Screen display
+                        const laptopDisplay = new THREE.Mesh(
+                            new THREE.PlaneGeometry(2.6, 1.6),
+                            new THREE.MeshStandardMaterial({
+                                color: 0x000000,
+                                emissive: 0x222222,
+                                emissiveIntensity: 0.3
+                            })
+                        );
+                        laptopDisplay.position.set(0, 0.9, 1.55);
+                        laptopDisplay.rotation.x = -Math.PI / 6;
+                        modelGroup.add(laptopDisplay);
+                        break;
+                        
+                    case 4: // Car
+                        // Car body with dynamic color
+                        const carBody = new THREE.Mesh(
+                            new THREE.BoxGeometry(4, 1.2, 2),
+                            new THREE.MeshPhysicalMaterial({
+                                color: currentColor,
+                                metalness: 0.6,
+                                roughness: 0.3
+                            })
+                        );
+                        carBody.castShadow = true;
+                        modelGroup.add(carBody);
+                        
+                        // Wheels
+                        const wheelGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
+                        const wheelMaterial = new THREE.MeshPhysicalMaterial({ 
+                            color: 0x000000,
+                            roughness: 0.8
+                        });
+                        
+                        for (let i = 0; i < 4; i++) {
+                            const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+                            const x = i < 2 ? -1.2 : 1.2;
+                            const z = i % 2 === 0 ? -0.8 : 0.8;
+                            wheel.position.set(x, -0.4, z);
+                            wheel.rotation.z = Math.PI / 2;
+                            wheel.castShadow = true;
+                            modelGroup.add(wheel);
+                        }
+                        
+                        // Windows
+                        const windowMesh = new THREE.Mesh(
+                            new THREE.BoxGeometry(3.5, 0.7, 0.05),
+                            new THREE.MeshPhysicalMaterial({
+                                color: 0x222222,
+                                metalness: 0.9,
+                                roughness: 0.1,
+                                transmission: 0.7,
+                                transparent: true,
+                                opacity: 0.7
+                            })
+                        );
+                        windowMesh.position.set(0, 0.2, 0);
+                        modelGroup.add(windowMesh);
+                        break;
+                }
+                
+                // Apply product-specific settings
+                modelGroup.scale.set(product.scale, product.scale, product.scale);
+                modelGroup.position.set(
+                    product.position.x,
+                    product.position.y,
+                    product.position.z
+                );
+                modelGroup.rotation.set(
+                    product.rotation.x,
+                    product.rotation.y,
+                    product.rotation.z
+                );
+                
+                // Add floating animation
+                modelGroup.userData.floatAnimation = true;
+                
+                // Update the model info display immediately
+                modelInfo.textContent = `Viewing: ${product.name}`;
+                modelInfo.style.opacity = '0';
+                
+                // Animate the model info display
+                setTimeout(() => {
+                    modelInfo.style.transition = 'opacity 0.5s ease';
+                    modelInfo.style.opacity = '1';
+                }, 100);
+                
+                // Add to scene
+                scene.add(modelGroup);
+                currentModel = modelGroup;
+                
+                // Update product info display
+                updateProductInfo(productId);
+                
+                // Update app state
+                appState.currentProductId = productId;
+                appState.isModelLoaded = true;
+                
+                // Center the model with slight delay to ensure it's fully loaded
+                setTimeout(() => {
+                    centerModel();
+                }, 100);
+                
+                showToast(`${product.name} loaded in 3D viewer`);
+                
+            } catch (error) {
+                console.error('Error creating 3D model:', error);
+                showToast('Error creating product model');
+                
+                // Create a simple fallback cube if model creation fails
+                createFallbackModel();
+            }
+        }
+        
+        // Add a fallback model creation function
+        function createFallbackModel() {
+            // Remove existing model
+            if (currentModel) {
+                scene.remove(currentModel);
+            }
+            
+            // Create a simple cube as fallback
+            const geometry = new THREE.BoxGeometry(1, 1, 1);
+            const material = new THREE.MeshPhysicalMaterial({
+                color: appState.selectedOptions.color?.hex || 0x007AFF,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+            
+            const cube = new THREE.Mesh(geometry, material);
+            cube.castShadow = true;
+            scene.add(cube);
+            currentModel = cube;
+            
+            // Center the fallback model
+            centerModel();
+        }
+        
+        // Update Product Info
+        function updateProductInfo(productId) {
+            const product = productModels[productId];
+            if (!product) return;
+            
+            // Update product panel
+            productTitle.textContent = product.name;
+            productCategory.textContent = product.category;
+            productPrice.textContent = product.price;
+            productBadge.textContent = product.badge;
+            
+            // Update specs
+            productSpecs.innerHTML = product.specs.map(spec => `
+                <div class="spec-item">
+                    <span class="spec-label">${spec.label}</span>
+                    <span class="spec-value">${spec.value}</span>
+                </div>
+            `).join('');
+            
+            // Update price calculations
+            updateBasePrice(productId);
+        }
+        
+        // Update Base Price based on product
+        function updateBasePrice(productId) {
+            const priceMap = {
+                1: 135000,  // Phone
+                2: 39900,   // Watch
+                3: 115000,  // Laptop
+                4: 4500000  // Car
+            };
+            
+            appState.basePrice = priceMap[productId] || 135000;
+            updatePrice();
+        }
+        
+        // Center the model in view
+        function centerModel() {
+            if (!currentModel || !camera) return;
+            
+            const box = new THREE.Box3().setFromObject(currentModel);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            
+            // Calculate camera distance to fit model
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const fov = camera.fov * (Math.PI / 180);
+            let cameraZ = Math.abs(maxDim / Math.sin(fov / 2));
+            
+            // Add some padding
+            cameraZ *= 1.5;
+            
+            // Adjust camera for mobile
+            if (window.innerWidth < 768) {
+                cameraZ *= 0.8;
+            }
+            
+            camera.position.set(0, size.y * 0.5, cameraZ);
+            camera.lookAt(center);
+            
+            // Update controls target
+            if (controls) {
+                controls.target.copy(center);
+                controls.update();
+            }
+        }
+        
+        // Animation loop
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+            
+            const delta = clock.getDelta();
+            
+            // Update mixer for animations
+            if (mixer) {
+                mixer.update(delta);
+            }
+            
+            // Auto-rotation and floating animation
+            if (currentModel && appState.isRotating && !isDragging && !controls?.enabled) {
+                currentModel.rotation.y += 0.002;
+                
+                // Floating animation
+                if (currentModel.userData.floatAnimation) {
+                    const time = performance.now() * 0.001;
+                    currentModel.position.y = Math.sin(time * 0.5) * 0.05;
+                    currentModel.rotation.x = Math.sin(time * 0.3) * 0.02;
+                }
+            }
+            
+            // Update controls if enabled
+            if (controls && controls.enabled) {
+                controls.update();
+            }
+            
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+        
+        // Window resize handler
+        function onWindowResize() {
+            const canvas = document.getElementById('viewerCanvas');
+            if (!canvas || !camera || !renderer) return;
+            
+            // Update camera aspect ratio
+            camera.aspect = canvas.clientWidth / canvas.clientHeight;
+            camera.updateProjectionMatrix();
+            
+            // Update renderer size
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            
+            // Adjust camera position for mobile
+            if (window.innerWidth < 768) {
+                camera.position.z = 5;
+            } else {
+                camera.position.z = 7;
+            }
+            
+            // Re-center the model
+            if (currentModel) {
+                const box = new THREE.Box3().setFromObject(currentModel);
+                const center = box.getCenter(new THREE.Vector3());
+                camera.lookAt(center);
+                
+                if (controls) {
+                    controls.target.copy(center);
+                    controls.update();
+                }
+            }
+        }
+        
+        // Viewer controls
+        function setupViewerControls(canvas) {
+            // Mouse controls
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+                
+                // Enable controls when user starts interacting
+                if (controls) {
+                    controls.enabled = true;
+                    appState.isRotating = false;
+                }
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                if (!isDragging || !currentModel || !controls) return;
+                
+                const deltaX = e.clientX - previousMousePosition.x;
+                
+                // Use OrbitControls for smooth rotation
+                if (controls.enabled) {
+                    controls.rotateLeft(deltaX * 0.01);
+                }
+                
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                isDragging = false;
+                // Re-enable auto-rotation after 3 seconds of inactivity
+                setTimeout(() => {
+                    if (!isDragging && controls) {
+                        controls.enabled = false;
+                        appState.isRotating = true;
+                    }
+                }, 3000);
+            });
+            
+            canvas.addEventListener('mouseleave', () => {
+                isDragging = false;
+            });
+            
+            // Touch controls for mobile
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isDragging = true;
+                previousMousePosition = {
+                    x: e.touches[0].clientX,
+                    y: e.touches[0].clientY
+                };
+                
+                if (controls) {
+                    controls.enabled = true;
+                    appState.isRotating = false;
+                }
+            });
+            
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!isDragging || !currentModel || !controls) return;
+                
+                const deltaX = e.touches[0].clientX - previousMousePosition.x;
+                
+                if (controls.enabled) {
+                    controls.rotateLeft(deltaX * 0.01);
+                }
+                
+                previousMousePosition = {
+                    x: e.touches[0].clientX,
+                    y: e.touches[0].clientY
+                };
+            });
+            
+            canvas.addEventListener('touchend', () => {
+                isDragging = false;
+                setTimeout(() => {
+                    if (!isDragging && controls) {
+                        controls.enabled = false;
+                        appState.isRotating = true;
+                    }
+                }, 3000);
+            });
+        }
+        
+        // Viewer control functions
+        function rotateLeft() {
+            if (currentModel && !controls?.enabled) {
+                currentModel.rotation.y += Math.PI / 8;
+                appState.isRotating = false;
+            }
+        }
+        
+        function rotateRight() {
+            if (currentModel && !controls?.enabled) {
+                currentModel.rotation.y -= Math.PI / 8;
+                appState.isRotating = false;
+            }
+        }
+        
+        function resetView() {
+            if (currentModel) {
+                currentModel.rotation.set(0, 0, 0);
+                
+                // Reset camera based on screen size
+                if (window.innerWidth < 768) {
+                    camera.position.set(0, 0.5, 5);
+                } else {
+                    camera.position.set(0, 1, 7);
+                }
+                
+                camera.lookAt(0, 0, 0);
+                
+                if (controls) {
+                    controls.target.set(0, 0, 0);
+                    controls.update();
+                    controls.enabled = false;
+                }
+                
+                appState.isRotating = true;
+            }
+        }
+        
+        function zoomIn() {
+            camera.position.z = Math.max(2, camera.position.z - 0.5);
+            if (controls) controls.update();
+        }
+        
+        function zoomOut() {
+            camera.position.z = Math.min(12, camera.position.z + 0.5);
+            if (controls) controls.update();
+        }
+        
+        function toggleFullscreen() {
+            const viewer = document.querySelector('.viewer-container');
+            if (!document.fullscreenElement) {
+                viewer.requestFullscreen().catch(err => {
+                    console.error('Fullscreen error:', err);
+                    showToast('Fullscreen not supported');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+        
+        // Sidebar
+        function toggleSidebar() {
+            appState.sidebarOpen = !appState.sidebarOpen;
+            sidebar.classList.toggle('active');
+            sidebarOverlay.classList.toggle('active');
+            
+            if (appState.sidebarOpen) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        // Navigation
+        function navigate(section, event) {
+            if (event) event.preventDefault();
+            
+            appState.currentSection = section;
+            
+            // Update active nav items
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${section}`) {
+                    item.classList.add('active');
+                }
+            });
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${section}`) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Scroll to section
+            const element = document.getElementById(`${section}Section`);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            // Close sidebar
+            if (appState.sidebarOpen) {
+                toggleSidebar();
+            }
+            
+            showToast(`Navigated to ${section.replace('-', ' ')}`);
+        }
+        
+        // Load Products Grid
+        function loadProducts() {
+            const products = [
+                {
+                    id: 1,
+                    name: 'V-Phone 15 Pro',
+                    category: 'Electronics',
+                    price: '₹1,35,000',
+                    description: 'Premium smartphone with advanced camera system',
+                    badge: 'Customizable',
+                    icon: 'fa-mobile-alt',
+                    color: '#007AFF'
+                },
+                {
+                    id: 2,
+                    name: 'V-Watch Ultra',
+                    category: 'Electronics',
+                    price: '₹39,900',
+                    description: 'Advanced smartwatch with health monitoring',
+                    badge: 'New',
+                    icon: 'fa-smartwatch',
+                    color: '#34C759'
+                },
+                {
+                    id: 3,
+                    name: 'V-Laptop Air',
+                    category: 'Electronics',
+                    price: '₹1,15,000',
+                    description: 'Ultra-thin professional laptop',
+                    badge: 'Premium',
+                    icon: 'fa-laptop',
+                    color: '#5856D6'
+                },
+                {
+                    id: 4,
+                    name: 'Urban X7 SUV',
+                    category: 'Automobiles',
+                    price: '₹45,00,000',
+                    description: 'Luxury SUV with advanced safety features',
+                    badge: 'Limited',
+                    icon: 'fa-car',
+                    color: '#FF3B30'
+                }
+            ];
+            
+            productsGrid.innerHTML = products.map(product => `
+                <div class="product-card" onclick="viewProduct(${product.id})">
+                    <div class="product-image" style="background: linear-gradient(135deg, var(--card-color), ${product.color}20)">
+                        <i class="fas ${product.icon} fa-4x" style="color: ${product.color}"></i>
+                        <div class="product-badge">${product.badge}</div>
+                    </div>
+                    <div class="product-content">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-footer">
+                            <div class="product-price">${product.price}</div>
+                            <button class="btn btn-secondary" onclick="event.stopPropagation(); startProductDemo(${product.id});">
+                                <i class="fas fa-play"></i> Demo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render dynamic customization panel based on product
+        function renderCustomizationPanel(productId) {
+            const product = productModels[productId];
+            if (!product || !product.customization) {
+                console.error('Product or customization data not found for ID:', productId);
+                return;
+            }
+            
+            const customization = product.customization;
+            
+            // Update storage options
+            if (storageOptions) {
+                storageOptions.innerHTML = customization.storage.map((storage, index) => {
+                    const isSelected = appState.selectedOptions.storage?.value === storage.name;
+                    return `
+                        <div class="option-item ${isSelected ? 'selected' : ''}" 
+                             onclick="selectOption('storage', '${storage.name}', ${storage.price}, '${storage.displayName}')">
+                            <div class="option-name">${storage.displayName}</div>
+                            <div class="option-price">${storage.price === 0 ? 'Base' : `+ ₹${storage.price.toLocaleString()}`}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Update color options
+            if (colorOptions) {
+                colorOptions.innerHTML = customization.colors.map((color, index) => {
+                    const isSelected = appState.selectedOptions.color?.value === color.name;
+                    return `
+                        <div class="color-option ${isSelected ? 'selected' : ''}" 
+                             style="background: #${color.hex.toString(16).padStart(6, '0')};"
+                             onclick="selectColor('${color.name}', ${color.price}, ${color.hex}, '${color.displayName}')"
+                             title="${color.displayName}"></div>
+                    `;
+                }).join('');
+            }
+            
+            // Update accessories options
+            if (accessoriesOptions) {
+                accessoriesOptions.innerHTML = customization.accessories.map(accessory => {
+                    const isSelected = appState.selectedOptions.accessories.some(acc => acc.item === accessory.name);
+                    return `
+                        <div class="checkbox-item ${isSelected ? 'selected' : ''}" onclick="toggleAccessory('${accessory.name}', ${accessory.price}, '${accessory.displayName}')">
+                            <div class="checkbox-info">
+                                <div>
+                                    <div class="checkbox-label">${accessory.displayName}</div>
+                                    <div class="checkbox-description">${accessory.description}</div>
+                                </div>
+                            </div>
+                            <div class="option-price">+ ₹${accessory.price.toLocaleString()}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Update product-specific labels
+            if (storageTitle) {
+                storageTitle.textContent = productId === 4 ? 'Package Level' : 'Storage Capacity';
+            }
+            
+            if (colorTitle) {
+                colorTitle.textContent = productId === 4 ? 'Exterior Color' : 'Color';
+            }
+            
+            if (accessoriesTitle) {
+                accessoriesTitle.textContent = productId === 4 ? 'Additional Features' : 'Accessories';
+            }
+            
+            console.log('Customization panel rendered for:', product.name);
+        }
+        
+        // Product functions
+        function viewProduct(id) {
+            // Check if we're already viewing this product
+            if (id === appState.currentProductId) {
+                showToast(`${productModels[id]?.name || 'Product'} is already loaded`);
+                return;
+            }
+            
+            // Show loading message
+            showToast(`Loading ${productModels[id]?.name || 'Product'}...`);
+            
+            // Reset customization state for the new product
+            resetCustomizationState(id);
+            
+            // Render new customization panel BEFORE loading model
+            renderCustomizationPanel(id);
+            
+            // Load the product model
+            createProductModel(id);
+            
+            // Update current product
+            appState.currentProductId = id;
+            
+            // Scroll to viewer
+            setTimeout(() => {
+                const viewer = document.querySelector('.viewer-container');
+                if (viewer) {
+                    viewer.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                }
+            }, 300);
+        }
+        
+        // Reset customization state to product defaults
+        function resetCustomizationState(productId) {
+            const product = productModels[productId];
+            if (!product || !product.customization) return;
+            
+            // Reset selected options to first/default options
+            appState.selectedOptions = {
+                storage: { 
+                    value: product.customization.storage[0].name, 
+                    price: product.customization.storage[0].price,
+                    displayName: product.customization.storage[0].displayName
+                },
+                color: { 
+                    value: product.customization.colors[0].name, 
+                    price: product.customization.colors[0].price,
+                    hex: product.customization.colors[0].hex,
+                    displayName: product.customization.colors[0].displayName
+                },
+                accessories: []
+            };
+            
+            // Update price to reflect defaults
+            updatePrice();
+            
+            console.log('Customization state reset for product:', productId);
+        }
+        
+        function startProductDemo(id) {
+            // Stop the event from bubbling up to the parent card
+            if (window.event) {
+                window.event.stopPropagation();
+            }
+            
+            // Load the product
+            viewProduct(id);
+            
+            // Show demo message
+            showToast(`Starting interactive demo for ${productModels[id]?.name || 'Product'}`);
+            
+            // Prevent default behavior
+            return false;
+        }
+        
+        // Interactive Demo
+        function startInteractiveDemo() {
+            appState.interactiveDemoActive = true;
+            interactiveDemo.classList.add('active');
+            interactiveDemo.scrollIntoView({ behavior: 'smooth' });
+            switchDemoTab('home');
+            showToast('Interactive demo started');
+        }
+        
+        function switchDemoTab(tab) {
+            appState.currentDemoTab = tab;
+            
+            // Update tabs
+            document.querySelectorAll('.demo-tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            
+            // Find and activate clicked tab
+            const tabs = document.querySelectorAll('.demo-tab');
+            tabs.forEach(t => {
+                if (t.textContent.includes(tab.charAt(0).toUpperCase() + tab.slice(1))) {
+                    t.classList.add('active');
+                }
+            });
+            
+            // Update content
+            switch(tab) {
+                case 'home':
+                    screenContent.innerHTML = `
+                        <div class="app-grid">
+                            <div class="app-icon app-phone" onclick="openApp('phone')">
+                                <i class="fas fa-phone"></i>
+                                <span class="app-label">Phone</span>
+                            </div>
+                            <div class="app-icon app-messages" onclick="openApp('messages')">
+                                <i class="fas fa-comment-alt"></i>
+                                <span class="app-label">Messages</span>
+                            </div>
+                            <div class="app-icon app-camera" onclick="openApp('camera')">
+                                <i class="fas fa-camera"></i>
+                                <span class="app-label">Camera</span>
+                            </div>
+                            <div class="app-icon app-photos" onclick="openApp('photos')">
+                                <i class="fas fa-images"></i>
+                                <span class="app-label">Photos</span>
+                            </div>
+                            <div class="app-icon app-maps" onclick="openApp('maps')">
+                                <i class="fas fa-map-marked-alt"></i>
+                                <span class="app-label">Maps</span>
+                            </div>
+                            <div class="app-icon app-music" onclick="openApp('music')">
+                                <i class="fas fa-music"></i>
+                                <span class="app-label">Music</span>
+                            </div>
+                            <div class="app-icon app-settings" onclick="openApp('settings')">
+                                <i class="fas fa-cog"></i>
+                                <span class="app-label">Settings</span>
+                            </div>
+                            <div class="app-icon app-safari" onclick="openApp('safari')">
+                                <i class="fas fa-compass"></i>
+                                <span class="app-label">Safari</span>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'camera':
+                    screenContent.innerHTML = `
+                        <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-lg);">
+                            <div style="width: 200px; height: 200px; border-radius: var(--radius-lg); background: linear-gradient(45deg, #ff6b6b, #4ecdc4);"></div>
+                            <div style="display: flex; gap: var(--space-md);">
+                                <button class="btn btn-primary" onclick="takePhoto()">
+                                    <i class="fas fa-camera"></i> Take Photo
+                                </button>
+                                <button class="btn btn-secondary" onclick="recordVideo()">
+                                    <i class="fas fa-video"></i> Record
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'performance':
+                    screenContent.innerHTML = `
+                        <div style="height: 100%; padding: var(--space-md); display: flex; flex-direction: column; justify-content: center; gap: var(--space-lg);">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-xs);">
+                                    <span>CPU Performance</span>
+                                    <span>96%</span>
+                                </div>
+                                <div style="height: 8px; background: var(--glass-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 96%; height: 100%; background: var(--success); border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-xs);">
+                                    <span>GPU Performance</span>
+                                    <span>89%</span>
+                                </div>
+                                <div style="height: 8px; background: var(--glass-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 89%; height: 100%; background: var(--primary); border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-xs);">
+                                    <span>Memory Usage</span>
+                                    <span>78%</span>
+                                </div>
+                                <div style="height: 8px; background: var(--glass-border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 78%; height: 100%; background: var(--warning); border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="runBenchmark()">
+                                <i class="fas fa-play"></i> Run Benchmark
+                            </button>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'apps':
+                    screenContent.innerHTML = `
+                        <div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-lg);">
+                            <div style="font-size: var(--font-size-xl); font-weight: 600;">App Performance Test</div>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); width: 100%;">
+                                <button class="btn btn-secondary" style="aspect-ratio: 1;" onclick="testApp('camera')">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                                <button class="btn btn-secondary" style="aspect-ratio: 1;" onclick="testApp('gallery')">
+                                    <i class="fas fa-images"></i>
+                                </button>
+                                <button class="btn btn-secondary" style="aspect-ratio: 1;" onclick="testApp('maps')">
+                                    <i class="fas fa-map-marked-alt"></i>
+                                </button>
+                                <button class="btn btn-secondary" style="aspect-ratio: 1;" onclick="testApp('music')">
+                                    <i class="fas fa-music"></i>
+                                </button>
+                                <button class="btn btn-secondary" style="aspect-ratio: 1;" onclick="testApp('browser')">
+                                    <i class="fas fa-compass"></i>
+                                </button>
+                                <button class="btn btn-secondary" style="aspect-ratio: 1;" onclick="testApp('games')">
+                                    <i class="fas fa-gamepad"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+        
+        // App functions
+        function openApp(app) {
+            const appNames = {
+                phone: 'Phone',
+                messages: 'Messages',
+                camera: 'Camera',
+                photos: 'Photos',
+                maps: 'Maps',
+                music: 'Music',
+                settings: 'Settings',
+                safari: 'Safari'
+            };
+            
+            showToast(`Opening ${appNames[app]}`);
+            
+            if (app === 'camera') {
+                switchDemoTab('camera');
+            }
+        }
+        
+        function takePhoto() {
+            showToast('Photo captured successfully');
+        }
+        
+        function recordVideo() {
+            showToast('Video recording started');
+        }
+        
+        function runBenchmark() {
+            showToast('Running benchmark...');
+            setTimeout(() => {
+                showToast('Benchmark completed! Score: 9856');
+            }, 2000);
+        }
+        
+        function testApp(app) {
+            showToast(`Testing ${app} performance...`);
+            setTimeout(() => {
+                showToast(`${app.charAt(0).toUpperCase() + app.slice(1)} test completed`);
+            }, 1000);
+        }
+        
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (screenTime) screenTime.textContent = time;
+        }
+        
+        // AR Mode
+        function toggleAR() {
+            appState.arActive = !appState.arActive;
+            
+            if (appState.arActive) {
+                arViewer.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                showToast('AR Mode activated (Demo Mode)');
+            } else {
+                arViewer.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        // Theme toggle
+        function toggleTheme(showToastMsg = true) {
+            appState.isDarkTheme = !appState.isDarkTheme;
+            
+            if (appState.isDarkTheme) {
+                document.body.classList.remove('light-theme');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                if (showToastMsg) showToast('Dark theme activated');
+            } else {
+                document.body.classList.add('light-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                if (showToastMsg) showToast('Light theme activated');
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('vdex-theme', appState.isDarkTheme ? 'dark' : 'light');
+        }
+        
+        // Customization Functions
+        function selectOption(type, value, price, displayName) {
+            // Update app state with more detailed info
+            appState.selectedOptions[type] = { 
+                value: value, 
+                price: price,
+                displayName: displayName 
+            };
+            
+            // Update UI
+            document.querySelectorAll(`[onclick*="${type}"]`).forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Find and select clicked element
+            const elements = document.querySelectorAll(`[onclick*="${type}"]`);
+            elements.forEach(el => {
+                const onclickText = el.getAttribute('onclick');
+                if (onclickText && onclickText.includes(`'${value}'`)) {
+                    el.classList.add('selected');
+                }
+            });
+            
+            updatePrice();
+            console.log(`${type} selected:`, value, 'Price:', price);
+        }
+        
+        // Select color option and update 3D model
+        function selectColor(colorName, price, hexValue, displayName) {
+            // Update app state
+            appState.selectedOptions.color = { 
+                value: colorName, 
+                price: price,
+                hex: hexValue,
+                displayName: displayName 
+            };
+            
+            // Update UI
+            document.querySelectorAll('.color-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Update 3D model color
+            updateModelColor(hexValue);
+            
+            // Update price
+            updatePrice();
+            
+            console.log('Color selected:', colorName, 'Hex:', hexValue);
+        }
+        
+        // Update 3D model material color
+        function updateModelColor(hexColor) {
+            if (!currentModel) {
+                console.warn('No 3D model loaded to update color');
+                return;
+            }
+            
+            try {
+                // Traverse the model and update all materials
+                currentModel.traverse((object) => {
+                    if (object.isMesh) {
+                        // Check if it's a material we should update (not screens, glass, wheels for car, etc.)
+                        const material = object.material;
+                        
+                        // Skip screens, glass, wheels for car, etc.
+                        if (material && !material.transparent && material.metalness > 0.5) {
+                            // Create new material with updated color to avoid sharing materials
+                            const newMaterial = material.clone();
+                            newMaterial.color.setHex(hexColor);
+                            
+                            // Keep original properties
+                            newMaterial.metalness = material.metalness;
+                            newMaterial.roughness = material.roughness;
+                            newMaterial.clearcoat = material.clearcoat;
+                            
+                            // Dispose old material to prevent memory leaks
+                            if (material !== newMaterial) {
+                                material.dispose();
+                            }
+                            
+                            object.material = newMaterial;
+                            
+                            // Force material update
+                            object.material.needsUpdate = true;
+                        }
+                    }
+                });
+                
+                console.log('3D model color updated to:', hexColor.toString(16));
+            } catch (error) {
+                console.error('Error updating model color:', error);
+            }
+        }
+        
+        function toggleAccessory(accessory, price, displayName) {
+            const index = appState.selectedOptions.accessories.findIndex(a => a.item === accessory);
+            
+            if (index > -1) {
+                appState.selectedOptions.accessories.splice(index, 1);
+                event.target.closest('.checkbox-item').classList.remove('selected');
+            } else {
+                appState.selectedOptions.accessories.push({ item: accessory, price: price, displayName: displayName });
+                event.target.closest('.checkbox-item').classList.add('selected');
+            }
+            
+            updatePrice();
+        }
+        
+        function updatePrice() {
+            let accessoriesTotal = 0;
+            appState.selectedOptions.accessories.forEach(acc => {
+                accessoriesTotal += acc.price;
+            });
+            
+            const total = appState.basePrice + 
+                         (appState.selectedOptions.storage?.price || 0) + 
+                         (appState.selectedOptions.color?.price || 0) + 
+                         accessoriesTotal;
+            
+            // Update display
+            storagePrice.textContent = `+ ₹${(appState.selectedOptions.storage?.price || 0).toLocaleString()}`;
+            colorPrice.textContent = `+ ₹${(appState.selectedOptions.color?.price || 0).toLocaleString()}`;
+            accessoriesPrice.textContent = `+ ₹${accessoriesTotal.toLocaleString()}`;
+            totalPrice.textContent = `₹${total.toLocaleString()}`;
+            
+            // Animation
+            totalPrice.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                totalPrice.style.transform = 'scale(1)';
+            }, 300);
+        }
+        
+        // Product actions
+        function addToCart() {
+            appState.cartItems++;
+            document.querySelector('.header-btn .badge').textContent = appState.cartItems;
+            showToast('Added to cart');
+        }
+        
+        function startCustomization() {
+            document.getElementById('customizationSection').scrollIntoView({ behavior: 'smooth' });
+            showToast('Customization panel opened');
+        }
+        
+        function saveConfiguration() {
+            showToast('Configuration saved');
+        }
+        
+        function viewAllProducts() {
+            showToast('Loading all products...');
+        }
+        
+        function toggleSearch() {
+            showToast('Search feature coming soon');
+        }
+        
+        function logout() {
+            showToast('Signed out');
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
+        
+        // Toast notification
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.add('active');
+            
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (appState.sidebarOpen) toggleSidebar();
+                    if (appState.arActive) toggleAR();
+                }
+            });
+            
+            // Handle back button
+            window.addEventListener('popstate', () => {
+                // Handle browser back button
+            });
+            
+            // Handle orientation change
+            window.addEventListener('orientationchange', () => {
+                setTimeout(onWindowResize, 100);
+            });
+        }
+        
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initApp);
+        
+        // Clean up on unload
+        window.addEventListener('beforeunload', () => {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        });
+    </script>
+</body>
+</html>
